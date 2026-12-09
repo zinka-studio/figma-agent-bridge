@@ -6,6 +6,18 @@ A local bridge that lets an AI agent (Claude Code, Codex, Cursor, any agent with
 agent ──node bridge/run.js script.js──▶ local server (127.0.0.1:3855) ◀──polls── Figma plugin (open in your file)
 ```
 
+## Why not the REST API or Figma MCP?
+
+| | Figma REST API | Figma MCP | Picasso Bridge |
+|---|---|---|---|
+| Where code runs | Figma servers, over the internet | Figma's server / desktop app | Inside your open file, as a local development plugin |
+| Needs | Access token | Plan with MCP access | Figma Desktop only |
+| Write to the file | Very limited | Whatever tools Figma exposes | Full Plugin API |
+| Local fonts | No | Partial | Yes |
+| Rate limits | Yes | Yes | None — all local |
+
+It uses Figma's own, official **Plugin API** — the same API every Figma plugin uses. Nothing is bypassed; the agent just sends the script to a plugin you opened.
+
 - Node 18+, zero dependencies.
 - Local only: the server listens on 127.0.0.1, the plugin may only reach `http://localhost:3855`.
 - One job at a time, heartbeat, per-job time budget — a long script can't silently freeze Figma.
