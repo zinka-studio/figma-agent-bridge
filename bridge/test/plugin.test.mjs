@@ -1,0 +1,22 @@
+// Run: node bridge/test/plugin.test.mjs bridge/plugin/code.js  (stub figma, Figma not needed)
+import fs from 'node:fs';
+const src = fs.readFileSync(process.argv[2], 'utf8');
+const sent = []; let handler;
+const mk = (id, kids = []) => ({ id, name: id, type: kids.length ? 'FRAME' : 'TEXT', children: kids });
+const tree = mk('root', Array.from({ length: 50 }, (_, i) => mk('s' + i, Array.from({ length: 40 }, (_, j) => mk('s' + i + 'n' + j)))));
+globalThis.__html__ = ''; globalThis.figma = { showUI() {}, ui: { postMessage: m => { const walk = v => { if (typeof v === 'symbol') throw new Error('Cannot unwrap symbol'); if (v && typeof v === 'object') Object.values(v).forEach(walk); }; walk(m); sent.push(m); }, set onmessage(f) { handler = f; } }, on() {}, fileKey: 'k', root: { name: 'f', children: [] }, currentPage: { id: 'p', name: 'P', selection: [] }, tree };
+new Function(src)();
+const job = (id, code, budget) => { handler({ type: 'job', id, code, budget }); };
+const until = id => new Promise(r => { const t = setInterval(() => { const m = sent.find(x => x.type === 'result' && x.id === id); if (m) { clearInterval(t); r(m); } }, 20); });
+const out = [];
+job('a', 'let n=0; await walk(figma.tree, () => { n++ }); return n;', 5000); let m = await until('a'); out.push((m.ok && m.value === 2051 ? 'PASS' : 'FAIL') + ' walk visits every node: ' + m.value);
+job('b', 'const t=await findAllSafe(figma.tree, n => n.type==="TEXT", { skip: n => n.id==="s0" }); return t.length;', 5000); m = await until('b'); out.push((m.ok && m.value === 1960 ? 'PASS' : 'FAIL') + ' findAllSafe + skip subtree: ' + m.value);
+job('c', 'const s=Date.now(); for(;;){ await step(); if(Date.now()-s>5000) return "never" }', 300); m = await until('c'); out.push((!m.ok && /deadline/.test(m.value) ? 'PASS' : 'FAIL') + ' endless loop stops at budget (' + m.ms + 'ms): ' + String(m.value).slice(0, 60));
+let ticks = 0; const iv = setInterval(() => ticks++, 10);
+job('d', 'const s=Date.now(); while(Date.now()-s<400){ await step(); } return 1;', 5000); m = await until('d'); clearInterval(iv); out.push((ticks >= 8 ? 'PASS' : 'FAIL') + ' event loop stays alive during a long job (timer fired ' + ticks + ' times in 400ms)');
+job('e1', 'await new Promise(r=>setTimeout(r,200)); return "first";', 5000); job('e2', 'return "second";', 5000);
+const e2 = await until('e2'); const e1 = await until('e1'); out.push((!e2.ok && /^busy/.test(e2.value) && e1.ok ? 'PASS' : 'FAIL') + ' second job while busy is refused, first completes');
+job('f', 'throw "plain string";', 5000); m = await until('f'); out.push((!m.ok && m.value === 'plain string' ? 'PASS' : 'FAIL') + ' non-Error throw reported');
+job('g', 'return "x".repeat(9000000);', 5000); m = await until('g'); out.push((m.ok && m.value.truncated ? 'PASS' : 'FAIL') + ' huge result truncated');
+job('h', 'return { r: Symbol("mixed"), list: [Symbol("x"), 1] };', 5000); m = await until('h'); out.push((m.ok && m.value.r === 'mixed' && m.value.list[0] === 'mixed' ? 'PASS' : 'FAIL') + ' figma.mixed (Symbol) in a result is sent as "mixed"');
+console.log(out.join('\n')); process.exit(out.some(x => x.startsWith('FAIL')) ? 1 : 0);

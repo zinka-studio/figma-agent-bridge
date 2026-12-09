@@ -1,0 +1,15 @@
+{
+  "name": "Picasso Bridge",
+  "id": "picasso-bridge-local",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "enablePrivatePluginApi": true,
+  "networkAccess": {
+    "allowedDomains": ["none"],
+    "devAllowedDomains": ["http://localhost:3855"],
+    "reasoning": "Connects only to the local Picasso bridge server on this computer."
+  }
+}

@@ -1,0 +1,90 @@
+<div id="s" style="font:12px system-ui;padding:10px 10px 4px;direction:rtl">מתחבר לשרת המקומי…</div>
+<div id="p" style="font:11px system-ui;padding:0 10px 6px;direction:rtl;color:#666;min-height:14px"></div>
+<div style="padding:0 10px 10px;direction:rtl">
+  <input id="link" readonly style="width:100%;box-sizing:border-box;font:11px ui-monospace,monospace;direction:ltr;padding:4px 6px;border:1px solid #ccc;border-radius:4px" value="">
+  <button id="copy" style="margin-top:6px;font:12px system-ui;padding:4px 10px;border-radius:4px;border:1px solid #999;background:#f4f4f4;cursor:pointer">העתק לינק לשיחה</button>
+  <span id="copied" style="font:11px system-ui;color:#2a7;margin-right:6px"></span>
+</div>
+<script>
+// The plugin works in ANY file: a development plugin appears under Plugins → Development in every
+// file of this account. The server learns the open file from /hello (fileKey + name + page + selection).
+//
+// The UI runs in its own iframe, so it keeps a heartbeat (/beat) going while the main thread runs a job.
+// The server uses the heartbeat, not polling, to decide whether the plugin is alive, and it knows
+// which job is in flight, so it never hands out a second one.
+const URL_ = 'http://localhost:3855';
+const s = document.getElementById('s'), p = document.getElementById('p'), linkEl = document.getElementById('link'), copied = document.getElementById('copied');
+let info = null, job = null, jobs = 0, lastProgress = '', boot = true, closing = false;
+// Instance id: the server keeps only the window that opened last and tells any other one to close.
+const iid = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const closeMe = () => { if (closing) return; closing = true; set('נפתח Picasso Bridge בקובץ אחר. החלון הזה נסגר.'); parent.postMessage({ pluginMessage: { type: 'close' } }, '*'); };
+const set = t => s.textContent = t;
+const post = (path, body) => fetch(URL_ + path, { method: 'POST', body: JSON.stringify(body) });
+
+// picasso://<fileKey>/<pageId>?sel=<id,id>&name=<file>&page=<page> — paste it in the chat; `run.js --link` resolves it
+function link() {
+  if (!info) return '';
+  const q = new URLSearchParams();
+  const sel = (info.selection || []).map(n => n.id).join(','); if (sel) q.set('sel', sel);
+  q.set('name', info.fileName); q.set('page', info.currentPage.name);
+  return 'picasso://' + (info.fileKey || 'nokey') + '/' + info.currentPage.id + '?' + q.toString();
+}
+const refreshLink = () => { linkEl.value = link(); };
+const status = () => {
+  if (job) { set('מריץ משימה ' + job.id + ' · ' + Math.round((Date.now() - job.start) / 1000) + ' שניות'); p.textContent = lastProgress; return; }
+  set('מחובר · ' + (info ? info.fileName + ' · ' + info.currentPage.name : '') + ' · משימות: ' + jobs); p.textContent = '';
+};
+
+document.getElementById('copy').onclick = async () => {
+  refreshLink();
+  try { await navigator.clipboard.writeText(linkEl.value); } catch (_) { linkEl.select(); document.execCommand('copy'); }
+  copied.textContent = 'הועתק'; setTimeout(() => copied.textContent = '', 1500);
+};
+
+onmessage = async e => {
+  const m = e.data.pluginMessage; if (!m) return;
+  if (m.type === 'hello') {
+    info = m.info; refreshLink();
+    // boot=true tells the server this is a fresh plugin instance: any job it thought was running is gone.
+    try { const r = await post('/hello', Object.assign({ boot, iid }, info)); boot = false; if ((await r.json()).close) closeMe(); } catch (_) {}
+  }
+  if (m.type === 'progress') {
+    lastProgress = m.msg;
+    post('/progress', m).catch(() => {});
+  }
+  if (m.type === 'result') {
+    await post('/result', m).catch(() => {});
+    if (job && job.id === m.id) { job = null; jobs++; lastProgress = ''; }
+    status();
+  }
+};
+
+parent.postMessage({ pluginMessage: { type: 'hello' } }, '*');
+
+// Heartbeat: every second, busy or not.
+setInterval(() => {
+  if (closing) return;
+  post('/beat', { iid, busy: !!job, jobId: job ? job.id : null, ms: job ? Date.now() - job.start : 0 })
+    .then(r => r.json()).then(r => { if (r.close) closeMe(); else status(); })
+    .catch(() => set('השרת המקומי לא פועל (localhost:3855)'));
+}, 1000);
+
+// Job poll: only when idle.
+async function poll() {
+  if (closing) return;
+  if (!job) {
+    try {
+      const r = await fetch(URL_ + '/next?iid=' + iid);
+      const j = await r.json();
+      if (j && j.close) { closeMe(); return; }
+      if (!info) parent.postMessage({ pluginMessage: { type: 'hello' } }, '*');
+      if (j && j.id) {
+        job = { id: j.id, start: Date.now() }; lastProgress = ''; status();
+        parent.postMessage({ pluginMessage: { type: 'job', id: j.id, code: j.code, budget: j.budget } }, '*');
+      }
+    } catch (_) { set('השרת המקומי לא פועל (localhost:3855)'); }
+  }
+  setTimeout(poll, 500);
+}
+poll();
+</script>
