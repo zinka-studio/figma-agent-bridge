@@ -1,5 +1,5 @@
 {
-  "name": "picasso-bridge",
+  "name": "figma-agent-bridge",
   "version": "1.0.0",
   "description": "Local bridge that lets an AI agent run Figma Plugin API scripts in an open Figma file.",
   "license": "MIT",

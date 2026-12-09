@@ -17,17 +17,17 @@ const s = document.getElementById('s'), p = document.getElementById('p'), linkEl
 let info = null, job = null, jobs = 0, lastProgress = '', boot = true, closing = false;
 // Instance id: the server keeps only the window that opened last and tells any other one to close.
 const iid = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-const closeMe = () => { if (closing) return; closing = true; set('נפתח Picasso Bridge בקובץ אחר. החלון הזה נסגר.'); parent.postMessage({ pluginMessage: { type: 'close' } }, '*'); };
+const closeMe = () => { if (closing) return; closing = true; set('נפתח Figma Agent Bridge בקובץ אחר. החלון הזה נסגר.'); parent.postMessage({ pluginMessage: { type: 'close' } }, '*'); };
 const set = t => s.textContent = t;
 const post = (path, body) => fetch(URL_ + path, { method: 'POST', body: JSON.stringify(body) });
 
-// picasso://<fileKey>/<pageId>?sel=<id,id>&name=<file>&page=<page> — paste it in the chat; `run.js --link` resolves it
+// figma-agent://<fileKey>/<pageId>?sel=<id,id>&name=<file>&page=<page> — paste it in the chat; `run.js --link` resolves it
 function link() {
   if (!info) return '';
   const q = new URLSearchParams();
   const sel = (info.selection || []).map(n => n.id).join(','); if (sel) q.set('sel', sel);
   q.set('name', info.fileName); q.set('page', info.currentPage.name);
-  return 'picasso://' + (info.fileKey || 'nokey') + '/' + info.currentPage.id + '?' + q.toString();
+  return 'figma-agent://' + (info.fileKey || 'nokey') + '/' + info.currentPage.id + '?' + q.toString();
 }
 const refreshLink = () => { linkEl.value = link(); };
 const status = () => {

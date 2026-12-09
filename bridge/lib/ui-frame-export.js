@@ -1,7 +1,7 @@
-// Picasso — reads an existing "UI / <slug>" frame back into the "## חומר (UI frame)" table of projects/<slug>.md.
+// Figma Agent Bridge — reads an existing "UI / <slug>" frame back into the "## חומר (UI frame)" table of projects/<slug>.md.
 // Run:  node bridge/run.js <cfg.js> bridge/lib/ui-frame-export.js      with  const UI_CFG = { slug: 'ogen-katan' };
 // Returns { rows: [...], markdown } — paste `markdown` into the spec. The columns "מותר לשנות" and "קבוע" are
-// Picasso's to fill (they are design decisions, not file facts); the export keeps them as "–" so a diff shows what is missing.
+// the designer's to fill (they are design decisions, not file facts); the export keeps them as "–" so a diff shows what is missing.
 const U = typeof UI_CFG !== 'undefined' ? UI_CFG : {};
 if (!U.slug) throw new Error('UI_CFG.slug is required');
 const name = 'UI / ' + U.slug;

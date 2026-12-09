@@ -1,4 +1,4 @@
-// Picasso Bridge server — local only (127.0.0.1:3855). Node built-ins, no dependencies.
+// Figma Agent Bridge server — local only (127.0.0.1:3855). Node built-ins, no dependencies.
 //
 // Plugin side:  GET /next (job or {}), POST /result, POST /hello, POST /beat (every second), POST /progress.
 // Agent side:   POST /run {code, timeout?} → waits for the result
@@ -27,7 +27,7 @@ const path = require('path');
 const LOG = path.join(__dirname, 'log', 'jobs.log');
 try { fs.mkdirSync(path.dirname(LOG), { recursive: true }); } catch (_) {}
 const log = (...a) => { try { fs.appendFileSync(LOG, new Date().toISOString() + ' ' + a.map(x => typeof x === 'string' ? x : JSON.stringify(x)).join(' ').slice(0, 600) + String.fromCharCode(10)); } catch (_) {} };
-const PORT = +process.env.PICASSO_PORT || 3855;
+const PORT = +process.env.FAB_PORT || 3855;
 const DEFAULT_TIMEOUT = 120000, MAX_TIMEOUT = 600000;
 
 let session = null, seq = 0, lastBeat = 0, lastPoll = 0, beat = null;
@@ -47,7 +47,7 @@ const jobInfo = j => j && { id: j.id, dispatched: j.dispatched, ageMs: Date.now(
 // the plugin shut itself down a second after opening, over and over, and nothing could reconnect
 // without restarting the server. An owner that has not spoken for OWNER_TTL no longer exists, so the
 // next window that speaks takes over.
-const OWNER_TTL = +process.env.PICASSO_OWNER_TTL || 6000; // lowered by the test suite so it need not wait 6s
+const OWNER_TTL = +process.env.FAB_OWNER_TTL || 6000; // lowered by the test suite so it need not wait 6s
 const stale = iid => {
   if (!iid) return false;
   if (!owner || Date.now() - ownerSeen > OWNER_TTL) {
@@ -114,7 +114,7 @@ http.createServer(async (req, res) => {
   if (url === '/run' && req.method === 'POST') {
     const b = await body(req);
     const timeout = Math.min(Math.max(+b.timeout || DEFAULT_TIMEOUT, 5000), MAX_TIMEOUT);
-    if (!alive()) return send(res, 503, { ok: false, value: 'Picasso Bridge plugin is not open in Figma.' });
+    if (!alive()) return send(res, 503, { ok: false, value: 'Figma Agent Bridge plugin is not open in Figma.' });
     if (current) return send(res, 409, { ok: false, busy: true, value: 'busy: job ' + current.id + ' is still ' + (current.dispatched ? 'running in Figma' : 'waiting for the plugin') + '. Do not resend; check --status.', job: jobInfo(current) });
     const id = String(++seq);
     current = { id, code: b.code || '', budget: timeout - 5000, created: Date.now(), dispatched: false };
@@ -132,4 +132,4 @@ http.createServer(async (req, res) => {
     return;
   }
   send(res, 404, { error: 'not found' });
-}).listen(PORT, '127.0.0.1', () => console.log('Picasso Bridge server on http://localhost:' + PORT));
+}).listen(PORT, '127.0.0.1', () => console.log('Figma Agent Bridge server on http://localhost:' + PORT));

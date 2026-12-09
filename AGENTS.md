@@ -1,10 +1,10 @@
-# Instructions for AI agents using Picasso Bridge
+# Instructions for AI agents using Figma Agent Bridge
 
 You control Figma through this repo. Follow this exactly.
 
 ## Setup check (every session)
 1. `node bridge/run.js --status`. If the server is not reachable, start it in the background: `node bridge/server.js` (port 3855).
-2. If `connected` is false, ask the user to open the file in Figma Desktop and run Plugins → Development → Picasso Bridge.
+2. If `connected` is false, ask the user to open the file in Figma Desktop and run Plugins → Development → Figma Agent Bridge.
    If the plugin is missing there, walk the user through: Plugins → Development → Import plugin from manifest → `bridge/plugin/manifest.json` (once per account).
 3. Confirm the `fileKey` and page in the status output match what the user means before writing.
 

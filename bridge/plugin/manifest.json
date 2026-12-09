@@ -1,6 +1,6 @@
 {
-  "name": "Picasso Bridge",
-  "id": "picasso-bridge-local",
+  "name": "Figma Agent Bridge",
+  "id": "figma-agent-bridge-local",
   "api": "1.0.0",
   "main": "code.js",
   "ui": "ui.html",
@@ -10,6 +10,6 @@
   "networkAccess": {
     "allowedDomains": ["none"],
     "devAllowedDomains": ["http://localhost:3855"],
-    "reasoning": "Connects only to the local Picasso bridge server on this computer."
+    "reasoning": "Connects only to the local Figma Agent Bridge server on this computer."
   }
 }

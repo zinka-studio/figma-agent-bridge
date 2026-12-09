@@ -1,4 +1,4 @@
-// Picasso Bridge — shared build helpers (generic). Concatenated by the project's run.sh:
+// Figma Agent Bridge — shared build helpers (generic). Concatenated by the project's run.sh:
 //   <project>/_lib.js (CFG + project helpers)  →  bridge/lib/_core.js (this file)  →  <section script>
 // Everything project-specific comes from CFG (see bridge/lib/CFG.example.js). Runs inside the plugin's
 // async function with `figma` in scope. No globals are written; everything is top-level const/function.

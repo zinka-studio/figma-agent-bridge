@@ -1,4 +1,4 @@
-# Picasso Bridge
+# Figma Agent Bridge
 
 A local bridge that lets an AI agent (Claude Code, Codex, Cursor, any agent with a shell) run **Figma Plugin API** scripts inside a Figma file you have open — create, edit and read nodes, with local fonts, without the Figma REST API.
 
@@ -8,7 +8,7 @@ agent ──node bridge/run.js script.js──▶ local server (127.0.0.1:3855) 
 
 ## Why not the REST API or Figma MCP?
 
-| | Figma REST API | Figma MCP | Picasso Bridge |
+| | Figma REST API | Figma MCP | Figma Agent Bridge |
 |---|---|---|---|
 | Where code runs | Figma servers, over the internet | Figma's server / desktop app | Inside your open file, as a local development plugin |
 | Needs | Access token | Plan with MCP access | Figma Desktop only |
@@ -28,7 +28,7 @@ It uses Figma's own, official **Plugin API** — the same API every Figma plugin
 2. Start the server: `npm start` (or `node bridge/server.js`). Leave it running.
 3. In **Figma Desktop**: menu → Plugins → Development → **Import plugin from manifest…** → choose `bridge/plugin/manifest.json`.
    This is once per Figma account; afterwards the plugin is listed in every file under Plugins → Development.
-4. Open your file → Plugins → Development → **Picasso Bridge**. Keep its window open while the agent works.
+4. Open your file → Plugins → Development → **Figma Agent Bridge**. Keep its window open while the agent works.
 5. Check: `npm run status` → `connected: true` with the fileKey and page.
 
 ## Use
@@ -37,7 +37,7 @@ It uses Figma's own, official **Plugin API** — the same API every Figma plugin
 node bridge/run.js examples/hello.js            # run a script, prints JSON result
 node bridge/run.js a.js b.js --timeout=300000   # files are concatenated; timeout up to 600000 ms
 node bridge/run.js --status                     # connected, busy, current job, progress
-node bridge/run.js --link "picasso://<fileKey>/<pageId>?sel=..."   # resolve a link copied from the plugin
+node bridge/run.js --link "figma-agent://<fileKey>/<pageId>?sel=..."   # resolve a link copied from the plugin
 node bridge/run.js --cancel | --reset
 ```
 

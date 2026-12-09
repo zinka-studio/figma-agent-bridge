@@ -2,6 +2,6 @@
   "YOUR_FIGMA_FILE_KEY": {
     "slug": "my-project",
     "spec": "projects/my-project.md",
-    "scripts": "C:\path\to\my-project\picasso-pages"
+    "scripts": "C:\path\to\my-project\agent-pages"
   }
 }

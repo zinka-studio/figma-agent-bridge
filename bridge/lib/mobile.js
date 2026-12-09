@@ -1,4 +1,4 @@
-// Picasso Bridge — mobile conversion (generic). Reflows an approved desktop frame into a mobile frame:
+// Figma Agent Bridge — mobile conversion (generic). Reflows an approved desktop frame into a mobile frame:
 // desktop→mobile text styles, auto-layout rows that do not fit become columns (RTL: right item first),
 // separators follow the axis, over-wide card rows become scroll rows, loose graphics become one cropped
 // composite, plus the QA readouts (overflow, text touching an edge, one-sided strokes, padding floor).

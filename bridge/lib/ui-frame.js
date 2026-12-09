@@ -1,4 +1,4 @@
-// Picasso — UI frame builder (route A, step 9 of references/design-language.md).
+// Figma Agent Bridge — UI frame builder (route A, step 9 of references/design-language.md).
 // Reads the approved homepage, finds every repeating design pattern ("component" = any repeating pattern, not only
 // technical Figma components), and builds a frame "UI / <slug>" beside the homepage: one row per category, one cell per
 // pattern (clone of a representative instance + label), each cell turned into a real Figma component, with a colour

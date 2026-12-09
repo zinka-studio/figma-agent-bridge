@@ -1,8 +1,8 @@
 // Agent CLI: node run.js <script.js> [more.js…] [--timeout=ms]  (files are concatenated)
-//   --status | --project | --link "picasso://…" | --registry | --cancel | --reset
+//   --status | --project | --link "figma-agent://…" | --registry | --cancel | --reset
 // Long jobs: inside the script use step() in loops, or walk()/findAllSafe() instead of node.findAll(), so the job
 // yields to Figma and stops itself at the budget (timeout − 5s). Never resend a job that timed out: check --status.
-// Sends a Plugin API script to the open Picasso Bridge plugin and prints the result as JSON.
+// Sends a Plugin API script to the open Figma Agent Bridge plugin and prints the result as JSON.
 // The script body runs inside an async function with `figma` and `info()` in scope; `return` a JSON-able value.
 const fs = require('fs');
 const http = require('http');
@@ -40,9 +40,9 @@ function project(session) {
       return console.log(JSON.stringify(st));
     }
     if (arg === '--link') {
-      // node run.js --link "picasso://<fileKey>/<pageId>?sel=..&name=..&page=.."  → resolves the link, checks it against the live session
+      // node run.js --link "figma-agent://<fileKey>/<pageId>?sel=..&name=..&page=.."  → resolves the link, checks it against the live session
       const raw = process.argv[3] || ''; const m = raw.match(/^picasso:\/\/([^/]+)\/([^?]+)(?:\?(.*))?$/);
-      if (!m) { console.log(JSON.stringify({ ok: false, value: 'not a picasso:// link' })); process.exitCode = 1; return; }
+      if (!m) { console.log(JSON.stringify({ ok: false, value: 'not a figma-agent:// link' })); process.exitCode = 1; return; }
       const q = Object.fromEntries(new URLSearchParams(m[3] || ''));
       const link = { fileKey: m[1], pageId: m[2], pageName: q.page || null, fileName: q.name || null, selection: q.sel ? q.sel.split(',') : [] };
       const st = JSON.parse(await req('/status', 'GET'));

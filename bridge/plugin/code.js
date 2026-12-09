@@ -1,4 +1,4 @@
-// Picasso Bridge — stays open in Figma Desktop and executes jobs sent by the local bridge server.
+// Figma Agent Bridge — stays open in Figma Desktop and executes jobs sent by the local bridge server.
 // Runs locally, so fonts installed on this computer (e.g. Talent FS) are available.
 //
 // Stability rules (10.10.2026, after the DESIGN 2 freezes):
@@ -9,7 +9,7 @@
 //   so a slow script ends itself instead of running on after the caller gave up.
 // - A plain node.findAll() over a big tree is one synchronous call and cannot be interrupted.
 //   Prefer walk()/findAllSafe() for anything bigger than one section.
-figma.showUI(__html__, { width: 300, height: 180, title: 'Picasso Bridge' });
+figma.showUI(__html__, { width: 300, height: 180, title: 'Figma Agent Bridge' });
 
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
 const MAX_RESULT_CHARS = 8000000;
@@ -101,7 +101,7 @@ async function runJob(msg) {
 
 figma.ui.onmessage = msg => {
   if (!msg || !msg.type) return;
-  if (msg.type === 'close') { figma.closePlugin('Picasso Bridge נפתח בקובץ אחר, החלון הזה נסגר'); return; }
+  if (msg.type === 'close') { figma.closePlugin('Figma Agent Bridge נפתח בקובץ אחר, החלון הזה נסגר'); return; }
   if (msg.type === 'hello') { figma.ui.postMessage({ type: 'hello', info: info() }); return; }
   if (msg.type === 'job') { runJob(msg).catch(e => figma.ui.postMessage({ type: 'result', id: msg.id, ok: false, value: 'runner crashed: ' + String(e) })); }
 };

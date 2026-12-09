@@ -1,5 +1,5 @@
-// Template for a project's picasso-pages/_lib.js — only configuration and project-only helpers.
-// Copy to <project>/picasso-pages/_lib.js, fill in, then run.sh concatenates: _lib.js → bridge/lib/_core.js → section.
+// Template for a project's agent-pages/_lib.js — only configuration and project-only helpers.
+// Copy to <project>/agent-pages/_lib.js, fill in, then run.sh concatenates: _lib.js → bridge/lib/_core.js → section.
 // Every key is optional; see the defaults at the top of _core.js.
 const CFG = {
   paintPrefix: 'XX/',                                  // paint styles 'XX/Ink' → PS['Ink']

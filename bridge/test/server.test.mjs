@@ -2,7 +2,7 @@
 // Fake plugin + agent against server.js on a test port. Jobs: code "sleep:<ms>" → plugin answers after ms.
 import { spawn } from 'node:child_process';
 const PORT = 3866, U = 'http://127.0.0.1:' + PORT, OWNER_TTL = 400;
-const srv = spawn(process.execPath, [process.argv[2]], { env: { ...process.env, PICASSO_PORT: String(PORT), PICASSO_OWNER_TTL: String(OWNER_TTL) }, stdio: 'ignore' });
+const srv = spawn(process.execPath, [process.argv[2]], { env: { ...process.env, FAB_PORT: String(PORT), FAB_OWNER_TTL: String(OWNER_TTL) }, stdio: 'ignore' });
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const post = (p, b) => fetch(U + p, { method: 'POST', body: JSON.stringify(b || {}) }).then(async r => ({ code: r.status, ...(await r.json()) }));
 const get = p => fetch(U + p).then(r => r.json());
