@@ -49,3 +49,7 @@ Helpers available inside: `await step()` (yield to Figma; call inside loops), `a
 - Tests: `npm test`.
 
 For agents: read `AGENTS.md`. Hebrew install guide: `INSTALL-HE.md`.
+
+## License
+
+MIT — see `LICENSE`.

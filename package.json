@@ -2,7 +2,7 @@
   "name": "picasso-bridge",
   "version": "1.0.0",
   "description": "Local bridge that lets an AI agent run Figma Plugin API scripts in an open Figma file.",
-  "private": true,
+  "license": "MIT",
   "scripts": {
     "start": "node bridge/server.js",
     "status": "node bridge/run.js --status",
