@@ -41,7 +41,7 @@ function project(session) {
     }
     if (arg === '--link') {
       // node run.js --link "figma-agent://<fileKey>/<pageId>?sel=..&name=..&page=.."  → resolves the link, checks it against the live session
-      const raw = process.argv[3] || ''; const m = raw.match(/^picasso:\/\/([^/]+)\/([^?]+)(?:\?(.*))?$/);
+      const raw = process.argv[3] || ''; const m = raw.match(/^figma-agent:\/\/([^/]+)\/([^?]+)(?:\?(.*))?$/);
       if (!m) { console.log(JSON.stringify({ ok: false, value: 'not a figma-agent:// link' })); process.exitCode = 1; return; }
       const q = Object.fromEntries(new URLSearchParams(m[3] || ''));
       const link = { fileKey: m[1], pageId: m[2], pageName: q.page || null, fileName: q.name || null, selection: q.sel ? q.sel.split(',') : [] };
